@@ -286,8 +286,8 @@ func (s *Service) runImageTool(ctx context.Context, p identity.Principal, t *cla
 		if err != nil {
 			return toolFailure(call, err.Error()), err
 		}
-		pending := &acceptedImage{claim: chat.GeneratedAttachment{ID: att.ID, Generation: d.id}, provenance: d.provenance}
-		err = s.checkpointImage(ctx, *t, t.replyText, nil, pending)
+		pending := &replyFile{claim: chat.GeneratedAttachment{ID: att.ID, Generation: d.id}, provenance: d.provenance}
+		err = s.checkpointAttachment(ctx, *t, t.replyText, nil, pending)
 		if err != nil {
 			s.attachments.DiscardGenerated(ctx, att.ID, d.id)
 			return toolFailure(call, "Could not attach draft to this reply."), err
@@ -303,7 +303,7 @@ func (s *Service) runImageTool(ctx context.Context, p identity.Principal, t *cla
 	return result, nil
 }
 
-type acceptedImage struct {
+type replyFile struct {
 	claim      chat.GeneratedAttachment
 	provenance provenance
 	message    string

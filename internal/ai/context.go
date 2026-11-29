@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/example-git/haunt-server/internal/ai/provider"
+	"github.com/example-git/haunt-server/internal/attachments"
 	"github.com/example-git/haunt-server/internal/chat"
 	"github.com/example-git/haunt-server/internal/identity"
 	"io"
@@ -26,6 +27,7 @@ func (s *Service) configureSpeaker(ctx context.Context, p identity.Principal, t 
 		return err
 	}
 	req.Tools = append(req.Tools, historyTools()...)
+	req.Tools = append(req.Tools, textFileTools()...)
 	var instructions strings.Builder
 	instructions.WriteString(runtimeContext(t.started, timezone))
 	if switching && immediate {
@@ -172,18 +174,51 @@ func (s *Service) context(ctx context.Context, p identity.Principal, t claimedTu
 	}
 	// Items arrive in priority order: newest pending inputs first, then newest
 	// history. Select images in that order, keeping each with its original text.
+	var ids []string
+	for _, item := range items {
+		ids = append(ids, item.attachments...)
+	}
+	descriptions := make(map[string]string)
+	if len(ids) > 0 {
+		files, err := s.pool.Query(ctx, visibleHistory+`SELECT a.id::text, json_build_object(
+			'message_id', m.id, 'attachment_id', a.id, 'filename', a.filename, 'bytes', a.bytes)::text
+			FROM visible m JOIN chatxo.attachments a ON a.message_id=m.id AND a.conversation_id=m.conversation_id
+			WHERE a.id=ANY($5::uuid[]) AND a.content_type=$6 AND `+availableAttachment,
+			append(s.historyArgs(t), ids, attachments.TextContentType)...)
+		if err != nil {
+			return req, err
+		}
+		for files.Next() {
+			var id, description string
+			if err := files.Scan(&id, &description); err != nil {
+				files.Close()
+				return req, err
+			}
+			descriptions[id] = description
+		}
+		files.Close()
+		if err := files.Err(); err != nil {
+			return req, err
+		}
+	}
 	var imageBytes int64
 	seen := make(map[string]bool)
 	for i := range items {
 		v := &items[i]
 		omitted := false
 		for _, id := range v.attachments {
+			if description, ok := descriptions[id]; ok {
+				if v.current {
+					v.msg.Parts = append(v.msg.Parts, provider.Part{Type: "text", Text: "Haunt text attachment reference (use read_text_attachment to read contents): " + description})
+				}
+				continue
+			}
 			if seen[id] {
 				continue
 			}
 			if len(seen) >= maxContextImages {
 				omitted = true
-				break
+				continue
 			}
 			if s.attachments == nil {
 				return req, errors.New("attachment_reader_unavailable")
@@ -198,6 +233,10 @@ func (s *Service) context(ctx context.Context, p identity.Principal, t claimedTu
 			if meta.ConversationID != t.ChannelID {
 				file.Close()
 				return req, identity.ErrForbidden
+			}
+			if meta.ContentType == attachments.TextContentType {
+				file.Close()
+				continue
 			}
 			if !strings.HasPrefix(meta.ContentType, "image/") || !selected.Vision {
 				file.Close()

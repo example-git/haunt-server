@@ -24,6 +24,7 @@ type Options struct {
 	GlobalMaxBytes  int64
 }
 type SettingsInput struct {
+	SharedInstructions *string `json:"shared_instructions,omitempty"`
 	Timezone           *string `json:"timezone,omitempty"`
 	AllowConsultations *bool   `json:"allow_consultations,omitempty"`
 	MaxConsultations   *int    `json:"max_consultations,omitempty"`

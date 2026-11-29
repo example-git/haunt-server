@@ -113,7 +113,7 @@ func (s *Service) dispatchTool(ctx context.Context, p identity.Principal, t *cla
 	detail := toolDetail(call)
 	action := "tool_running"
 	switch call.Name {
-	case "attach_image", "preview_image", "search_conversation", "resolve_media", "clock", "image_generate", "image_edit", "switch_personality", "web_search", "read_url", "view_user_profile":
+	case "attach_text_file", "read_text_attachment", "diff_text_attachments", "attach_image", "preview_image", "search_conversation", "resolve_media", "clock", "image_generate", "image_edit", "switch_personality", "web_search", "read_url", "view_user_profile":
 		action = call.Name
 	}
 	a.set(action, detail, true)
@@ -127,6 +127,12 @@ func (s *Service) dispatchTool(ctx context.Context, p identity.Principal, t *cla
 		a.set(state, shortText(description, 128), false)
 	})
 	switch call.Name {
+	case "attach_text_file":
+		return s.attachTextFile(ctx, p, *t, call)
+	case "read_text_attachment":
+		return s.readTextFile(ctx, p, *t, call)
+	case "diff_text_attachments":
+		return s.diffTextFiles(ctx, p, *t, call)
 	case "search_conversation":
 		return s.searchConversation(ctx, *t, call)
 	case "resolve_media":

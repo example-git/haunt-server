@@ -84,7 +84,7 @@ func (f *Features) aiRoutes(a *api, mux routeRegistrar) {
 	}))
 	mux.HandleFunc("PUT /api/v1/channels/{id}/ai", a.authenticated(func(w http.ResponseWriter, r *http.Request, p identity.Principal) {
 		var input ai.SettingsInput
-		if err := decodeLimit(w, r, &input, 65536); err != nil {
+		if err := decodeLimit(w, r, &input, 512<<10); err != nil {
 			a.fail(w, r, err)
 			return
 		}

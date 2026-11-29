@@ -82,7 +82,7 @@ func (s *Service) Accept(ctx context.Context, tx pgx.Tx, p identity.Principal, m
 	var snap snapshot
 	var epoch int64
 	snap.SessionID = p.SessionID
-	err = tx.QueryRow(ctx, `SELECT s.provider,COALESCE(s.account_id::text,''),s.model,s.instructions,COALESCE(p.id::text,s.channel_id::text),COALESCE(p.name,s.name),COALESCE(p.avatar_url,s.avatar_url),COALESCE(p.instructions,''),s.revision,s.history_epoch,s.last_human_selection_seq FROM chatxo.ai_channel_settings s LEFT JOIN chatxo.ai_presets p ON p.id=s.active_preset_id WHERE s.channel_id=$1 FOR UPDATE OF s`, ch.ID).Scan(&snap.Provider, &snap.AccountID, &snap.Model, &snap.Instructions, &snap.Author.ID, &snap.Author.Name, &snap.Author.AvatarURL, &snap.PresetInstructions, &snap.Revision, &epoch, &snap.SelectionSeq)
+	err = tx.QueryRow(ctx, `SELECT s.provider,COALESCE(s.account_id::text,''),s.model,CASE WHEN p.id IS NULL THEN s.instructions ELSE COALESCE(s.shared_instructions,s.instructions) END,COALESCE(p.id::text,s.channel_id::text),COALESCE(p.name,s.name),COALESCE(p.avatar_url,s.avatar_url),COALESCE(p.instructions,''),s.revision,s.history_epoch,s.last_human_selection_seq FROM chatxo.ai_channel_settings s LEFT JOIN chatxo.ai_presets p ON p.id=s.active_preset_id WHERE s.channel_id=$1 FOR UPDATE OF s`, ch.ID).Scan(&snap.Provider, &snap.AccountID, &snap.Model, &snap.Instructions, &snap.Author.ID, &snap.Author.Name, &snap.Author.AvatarURL, &snap.PresetInstructions, &snap.Revision, &epoch, &snap.SelectionSeq)
 	if err != nil {
 		return err
 	}
@@ -646,9 +646,9 @@ func (s *Service) checkpoint(ctx context.Context, t claimedTurn, text string) er
 	return s.checkpointCard(ctx, t, text, nil)
 }
 func (s *Service) checkpointCard(ctx context.Context, t claimedTurn, text string, card *chat.Consultation) error {
-	return s.checkpointImage(ctx, t, text, card, nil)
+	return s.checkpointAttachment(ctx, t, text, card, nil)
 }
-func (s *Service) checkpointImage(ctx context.Context, t claimedTurn, text string, card *chat.Consultation, image *acceptedImage) error {
+func (s *Service) checkpointAttachment(ctx context.Context, t claimedTurn, text string, card *chat.Consultation, file *replyFile) error {
 	if _, err := s.checkExecution(ctx, t); err != nil {
 		return err
 	}
@@ -664,17 +664,17 @@ func (s *Service) checkpointImage(ctx context.Context, t claimedTurn, text strin
 		if err := tx.QueryRow(ctx, channelUsageSQL, t.ChannelID).Scan(&before); err != nil {
 			return err
 		}
-		if text != "" || card != nil || image != nil {
+		if text != "" || card != nil || file != nil {
 			var claims []chat.GeneratedAttachment
-			if image != nil {
-				claims = append(claims, image.claim)
+			if file != nil {
+				claims = append(claims, file.claim)
 			}
 			message, err := s.chat.WriteAIReply(ctx, tx, t.ChannelID, t.messageRequest, t.responseRequest, text, t.snapshot.Author, card, claims...)
 			if err != nil {
 				return err
 			}
-			if image != nil {
-				_, _, ids := image.provenance.sources()
+			if file != nil {
+				_, _, ids := file.provenance.sources()
 				available, err := s.availableSources(ctx, tx, t, ids)
 				if err != nil {
 					return err
@@ -684,8 +684,8 @@ func (s *Service) checkpointImage(ctx context.Context, t claimedTurn, text strin
 						return invalidImage()
 					}
 				}
-				image.message = message.ID
-				if _, err = tx.Exec(ctx, `INSERT INTO chatxo.ai_media(attachment_id,message_id,provenance) VALUES($1,$2,$3)`, image.claim.ID, message.ID, image.provenance); err != nil {
+				file.message = message.ID
+				if _, err = tx.Exec(ctx, `INSERT INTO chatxo.ai_media(attachment_id,message_id,provenance) VALUES($1,$2,$3)`, file.claim.ID, message.ID, file.provenance); err != nil {
 					return err
 				}
 			}

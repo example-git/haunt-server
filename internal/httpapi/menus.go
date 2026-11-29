@@ -77,15 +77,15 @@ func runtimeMenu() MenuPage {
 		menuNumber("settings.session_days", "Non-remembered session duration (days)", 1, 365, 1, 1),
 	}
 	fields = append(fields,
-		MenuField{Path: "settings.limits.dm.images_enabled", Label: "Allow encrypted DM images", Type: "toggle"},
-		menuNumber("settings.limits.dm.image_max_bytes", "Maximum encrypted DM image (MiB)", 1024/mib, 20, 1/mib, mib),
+		MenuField{Path: "settings.limits.dm.images_enabled", Label: "Allow encrypted DM attachments", Type: "toggle"},
+		menuNumber("settings.limits.dm.image_max_bytes", "Maximum encrypted DM attachment (MiB)", 1024/mib, 20, 1/mib, mib),
 		menuNumber("settings.limits.dm.user_storage_bytes", "DM uploads per account (MiB)", 1024/mib, 1<<30, 1/mib, mib),
 		menuNumber("settings.limits.dm.storage_bytes", "Total DM upload storage (MiB)", 1024/mib, 1<<30, 1/mib, mib),
 		menuNumber("settings.limits.dm.text_max_bytes", "DM message storage (MiB)", 1, 1<<30, 1/mib, mib),
 		menuNumber("settings.limits.dm.text_retention_days", "Keep DM messages (days; 0 means indefinitely)", 0, 36500, 1, 1),
-		menuNumber("settings.limits.dm.image_retention_days", "Keep encrypted DM images (days; 0 means indefinitely)", 0, 36500, 1, 1),
-		menuNumber("settings.limits.dm.upload_bytes_per_day", "DM image upload allowance per account per UTC day (MiB)", 1024/mib, 1<<30, 1/mib, mib),
-		menuNumber("settings.limits.dm.download_bytes_per_day", "DM image download allowance per account per UTC day (MiB)", 1024/mib, 1<<30, 1/mib, mib),
+		menuNumber("settings.limits.dm.image_retention_days", "Keep encrypted DM attachments (days; 0 means indefinitely)", 0, 36500, 1, 1),
+		menuNumber("settings.limits.dm.upload_bytes_per_day", "DM attachment upload allowance per account per UTC day (MiB)", 1024/mib, 1<<30, 1/mib, mib),
+		menuNumber("settings.limits.dm.download_bytes_per_day", "DM attachment download allowance per account per UTC day (MiB)", 1024/mib, 1<<30, 1/mib, mib),
 	)
 	fields[2].Help = "Cannot be smaller than the space already reserved by files and uploads."
 	fields[3].Help = "New uploads use the retention and size limits in effect when they start. Existing files keep their expiry dates."

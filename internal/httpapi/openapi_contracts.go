@@ -315,7 +315,7 @@ func endpointContracts() map[string]endpointContract {
 	add("GET /api/v1/conversations/{id}/messages/{message}/embeds/video-ticket", "getEmbedVideoTicket", "Create a media-only playback ticket valid for 30 minutes; message and session access are rechecked on every range", nil, embedTicketResponse{}, 200)
 	add("GET /api/v1/conversations/{id}/messages/{message}/embeds/video", "getEmbedVideo", "Stream a bounded video byte range using a media-only ticket", nil, nil, 206)
 	add("GET /api/v1/attachments/{id}/metadata", "getAttachmentMetadata", "Get filename, size and detected content type for an authorized attachment", nil, attachments.Attachment{}, 200)
-	add("POST /api/v1/conversations/{id}/attachments", "uploadAttachment", "Upload raw image or video bytes", nil, attachments.Attachment{}, 201)
+	add("POST /api/v1/conversations/{id}/attachments", "uploadAttachment", "Upload an image, video, small UTF-8 text file, or encrypted DM attachment", nil, attachments.Attachment{}, 201)
 	add("GET /api/v1/attachments/{id}", "downloadAttachment", "Download an authorized attachment; supports Range and HEAD", nil, nil, 200)
 	add("DELETE /api/v1/attachments/{id}", "deleteAttachment", "Delete an owned attachment", nil, nil, 204)
 	add("POST /api/v1/voice/{id}/admissions", "admitVoice", "Get a single-use room admission and automatic transport", nil, voice.Admission{}, 201)

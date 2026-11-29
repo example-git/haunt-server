@@ -113,7 +113,7 @@ Interactive reference: `/docs/`. Specifications: `/openapi.json` and `/websocket
 | POST | `/api/v1/channels/{id}/ai/presets` | Create an AI persona (ManageChannels) | Bearer | 200 |
 | POST | `/api/v1/channels/{id}/ai/turns/{turn}/cancel` | Cancel an AI turn | Bearer | 200 |
 | POST | `/api/v1/channels/{id}/ai/turns/{turn}/retry` | Explicitly retry an interrupted or failed AI turn | Bearer | 200 |
-| POST | `/api/v1/conversations/{id}/attachments` | Upload raw image or video bytes | Bearer | 201 |
+| POST | `/api/v1/conversations/{id}/attachments` | Upload an image, video, small UTF-8 text file, or encrypted DM attachment | Bearer | 201 |
 | POST | `/api/v1/conversations/{id}/encryption/events` | Compare-and-swap an MLS group revision and consume single-use key packages | Bearer | 200 |
 | POST | `/api/v1/conversations/{id}/messages` | Commit a message with retry deduplication | Bearer | 201 |
 | POST | `/api/v1/dms` | Get or create a DM for a participant set | Bearer | 201 |

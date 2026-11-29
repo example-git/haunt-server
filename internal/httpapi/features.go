@@ -283,7 +283,11 @@ func (f *Features) routes(a *api, mux routeRegistrar) {
 		defer file.Close()
 		_ = http.NewResponseController(w).SetWriteDeadline(time.Now().Add(9 * time.Minute))
 		w.Header().Set("Content-Type", item.ContentType)
-		w.Header().Set("Content-Disposition", mime.FormatMediaType("inline", map[string]string{"filename": item.Filename}))
+		disposition := "inline"
+		if item.ContentType == attachments.TextContentType {
+			disposition = "attachment"
+		}
+		w.Header().Set("Content-Disposition", mime.FormatMediaType(disposition, map[string]string{"filename": item.Filename}))
 		http.ServeContent(w, r, item.Filename, time.Time{}, file)
 	}))
 	mux.HandleFunc("DELETE /api/v1/attachments/{id}", a.authenticated(func(w http.ResponseWriter, r *http.Request, p identity.Principal) {

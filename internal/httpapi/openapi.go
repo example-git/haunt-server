@@ -9,6 +9,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/example-git/haunt-server/internal/attachments"
 	"github.com/example-git/haunt-server/internal/chat"
 	"github.com/example-git/haunt-server/internal/config"
 	"github.com/example-git/haunt-server/internal/identity"
@@ -201,6 +202,7 @@ func GenerateDocuments() (APIDocuments, error) {
 		return APIDocuments{}, err
 	}
 	doc["x-haunt-role-permissions"] = identity.RolePermissions
+	doc["x-haunt-text-attachments"] = map[string]any{"extensions": attachments.TextExtensions, "max_bytes": attachments.TextMaxBytes}
 	doc["x-haunt-legacy-override-mask"] = identity.LegacyOverrideMask
 	paths := doc["paths"].(map[string]any)
 	schemas := map[string]any{}

@@ -299,6 +299,12 @@
             "format": "int64",
             "type": "integer"
           },
+          "shared_instructions": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "switch_during_reply": {
             "type": [
               "null",
@@ -364,6 +370,12 @@
           },
           "provider": {
             "type": "string"
+          },
+          "shared_instructions": {
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "switch_during_reply": {
             "type": [
@@ -8951,7 +8963,7 @@
             "session": []
           }
         ],
-        "summary": "Upload raw image or video bytes",
+        "summary": "Upload an image, video, small UTF-8 text file, or encrypted DM attachment",
         "tags": [
           "conversations"
         ]
@@ -12460,5 +12472,37 @@
       "label": "Manage configuration, storage \u0026 extensions"
     }
   ],
+  "x-haunt-text-attachments": {
+    "extensions": [
+      ".txt",
+      ".md",
+      ".markdown",
+      ".log",
+      ".csv",
+      ".json",
+      ".yaml",
+      ".yml",
+      ".toml",
+      ".py",
+      ".js",
+      ".jsx",
+      ".mjs",
+      ".cjs",
+      ".ts",
+      ".tsx",
+      ".sh",
+      ".bash",
+      ".zsh",
+      ".fish",
+      ".ps1",
+      ".bat",
+      ".cmd",
+      ".rb",
+      ".pl",
+      ".lua",
+      ".php"
+    ],
+    "max_bytes": 1048576
+  },
   "x-websocket-document": "/websocket.json"
 }

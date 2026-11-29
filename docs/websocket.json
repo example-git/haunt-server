@@ -300,6 +300,12 @@
             "format": "int64",
             "type": "integer"
           },
+          "shared_instructions": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "switch_during_reply": {
             "type": [
               "null",
@@ -365,6 +371,12 @@
           },
           "provider": {
             "type": "string"
+          },
+          "shared_instructions": {
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "switch_during_reply": {
             "type": [

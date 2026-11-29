@@ -39,6 +39,7 @@ var migrationFiles = [...]string{
 	"025_personality_consultations.sql",
 	"026_channel_moderation_permissions.sql",
 	"027_ai_media.sql",
+	"028_shared_personality_instructions.sql",
 }
 
 const SchemaVersion = len(migrationFiles)

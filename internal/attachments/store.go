@@ -130,6 +130,12 @@ func (s *Store) reserve(ctx context.Context, p identity.Principal, conv, name st
 	if generation != "" {
 		max = policy.ImageMaxBytes
 	}
+	if !isDM && IsTextFilename(name) {
+		if size > TextMaxBytes || strings.ContainsRune(name, ':') {
+			return Attachment{}, ErrMedia
+		}
+		max = TextMaxBytes
+	}
 	if size < 1 || size > max || len(name) < 1 || len(name) > 128 || strings.ContainsAny(name, "\x00\r\n/\\") {
 		return Attachment{}, identity.ErrInvalid
 	}
@@ -234,12 +240,12 @@ func (s *Store) upload(ctx context.Context, p identity.Principal, conv, name str
 			return Attachment{}, ErrMedia
 		}
 	} else {
-		mediaType, err = s.validate(ctx, s.path(a.ID)+".part", size, a.policy)
+		mediaType, err = s.validate(ctx, s.path(a.ID)+".part", name, size, a.policy)
 	}
 	if err != nil {
 		return Attachment{}, err
 	}
-	if generation != "" && !strings.HasPrefix(mediaType, "image/") {
+	if generation != "" && !strings.HasPrefix(mediaType, "image/") && mediaType != TextContentType {
 		return Attachment{}, ErrMedia
 	}
 	// Recheck membership after receiving bytes; permissions may have changed.
@@ -307,10 +313,19 @@ func (b *boundedBuffer) Write(p []byte) (int, error) {
 	}
 	return b.Buffer.Write(p)
 }
-func (s *Store) validate(ctx context.Context, path string, size int64, policy config.Policy) (string, error) {
+func (s *Store) validate(ctx context.Context, path, name string, size int64, policy config.Policy) (string, error) {
+	switch strings.ToLower(filepath.Ext(name)) {
+	case ".exe", ".dll", ".com", ".msi", ".scr", ".apk", ".jar", ".dmg", ".app", ".deb", ".rpm", ".zip", ".7z", ".rar", ".gz", ".tar":
+		return "", ErrMedia
+	}
 	file, err := os.Open(path)
 	if err != nil {
 		return "", err
+	}
+	if IsTextFilename(name) {
+		defer file.Close()
+		_, err := readText(file, size)
+		return TextContentType, err
 	}
 	header := make([]byte, 512)
 	n, _ := file.Read(header)
