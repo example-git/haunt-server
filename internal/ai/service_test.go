@@ -1293,7 +1293,9 @@ func TestConsultationSharesContextAndKeepsOneReply(t *testing.T) {
 	}
 	enabled := true
 	settings.AllowConsultations = &enabled
-	settings.Instructions = "Shared instruction"
+	settings.Instructions = "Single personality only instruction"
+	shared := "Shared instruction"
+	settings.SharedInstructions = &shared
 	if _, err = f.s.SaveSettings(ctx, f.p, f.channel.ID, settings.SettingsInput); err != nil {
 		t.Fatal(err)
 	}
@@ -1306,11 +1308,17 @@ func TestConsultationSharesContextAndKeepsOneReply(t *testing.T) {
 		if err := provider.Validate(r); err != nil {
 			t.Fatal(err)
 		}
+		if !strings.Contains(r.Instructions, shared) || strings.Contains(r.Instructions, settings.Instructions) {
+			t.Fatalf("incorrect shared or single-mode instructions for provider step %d", n)
+		}
 		switch n {
 		case 1:
+			if !strings.Contains(r.Instructions, caller.Instructions) || strings.Contains(r.Instructions, target.Instructions) {
+				t.Fatal("incorrect caller identity instructions")
+			}
 			return provider.Response{Calls: []provider.ToolCall{call}}, nil
 		case 2:
-			if len(r.Tools) != 0 || len(r.Replay) != 0 || len(r.ToolResults) != 0 || !strings.Contains(r.Instructions, target.Instructions) || !strings.Contains(r.Instructions, settings.Instructions) || strings.Contains(r.Instructions, caller.Instructions) || len(r.ToolMedia) == 0 || !strings.Contains(r.ToolMedia[0].Text, "Question from Writer") || len(r.Messages) == 0 || r.Messages[len(r.Messages)-1].Author.UserID != f.p.User.ID {
+			if len(r.Tools) != 0 || len(r.Replay) != 0 || len(r.ToolResults) != 0 || !strings.Contains(r.Instructions, target.Instructions) || strings.Contains(r.Instructions, caller.Instructions) || len(r.ToolMedia) == 0 || !strings.Contains(r.ToolMedia[0].Text, "Question from Writer") || len(r.Messages) == 0 || r.Messages[len(r.Messages)-1].Author.UserID != f.p.User.ID {
 				t.Fatal("invalid consultation context")
 			}
 			history, err := f.ch.History(ctx, f.p, f.channel.ID, 0, 20)
